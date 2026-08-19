@@ -1,11 +1,33 @@
-"""刻意維持簡單、用來練習 PR 審查的小程式。"""
+# 放置檔案：tests/test_price_calculator.py（刪除原內容後，完整貼上）
+import unittest
+
+from app.price_calculator import calculate_total
 
 
-def calculate_total(unit_price: float, quantity: int, discount_percent: float = 0) -> float:
-    """計算折扣後的訂單總額。
+class CalculateTotalTests(unittest.TestCase):
+    def test_without_discount(self) -> None:
+        # 保留原本的基本情境，避免新增驗證時破壞正常計算。
+        self.assertEqual(calculate_total(100, 2), 200)
 
-    起始版本刻意沒有輸入驗證，讓學生可以在自己的 PR 補上驗證與測試。
-    """
-    # 目前先直接計算；課堂實作時會在此處加入負數與折扣範圍檢查。
-    subtotal = unit_price * quantity
-    return round(subtotal * (1 - discount_percent / 100), 2)
+    def test_with_discount(self) -> None:
+        # 確認折扣邏輯仍維持原本行為。
+        self.assertEqual(calculate_total(100, 2, 15), 170)
+
+    def test_rejects_negative_unit_price(self) -> None:
+        # 新增：負數單價應被拒絕。
+        with self.assertRaises(ValueError):
+            calculate_total(-100, 2)
+
+    def test_rejects_negative_quantity(self) -> None:
+        # 新增：負數數量應被拒絕。
+        with self.assertRaises(ValueError):
+            calculate_total(100, -2)
+
+    def test_rejects_invalid_discount(self) -> None:
+        # 新增：超出 0 到 100 的折扣應被拒絕。
+        with self.assertRaises(ValueError):
+            calculate_total(100, 2, 101)
+
+
+if __name__ == "__main__":
+    unittest.main()
